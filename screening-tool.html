@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบคัดกรองคุณสมบัติผู้กู้ กยศ.</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+      background: linear-gradient(135deg, #1a3c6e 0%, #2d6bbf 50%, #1a3c6e 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      color: #1a2a4a;
+    }
+
+    /* ── Header ── */
+    .site-header {
+      width: 100%;
+      max-width: 760px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .site-header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .site-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.35;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .site-header p {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.95rem;
+      margin-top: 8px;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 760px;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.22);
+      overflow: hidden;
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      background: #e8f0fb;
+      padding: 16px 28px 12px;
+      border-bottom: 1px solid #dce8f5;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #5a7aaa;
+      margin-bottom: 6px;
+    }
+    .progress-bar-outer {
+      height: 8px;
+      background: #c9d9ef;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar-inner {
+      height: 100%;
+      background: linear-gradient(90deg, #2d6bbf, #4fa3e0);
+      border-radius: 99px;
+      transition: width 0.45s ease;
+    }
+
+    /* ── Step dots ── */
+    .step-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 0 0;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #c9d9ef;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.active { background: #2d6bbf; transform: scale(1.25); }
+    .dot.done   { background: #4fa3e0; }
+
+    /* ── Content pane ── */
+    .step-content {
+      padding: 32px 36px 28px;
+    }
+    @media (max-width: 520px) {
+      .step-content { padding: 24px 20px 20px; }
+    }
+
+    .step-icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+    .step-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #1a3c6e;
+      margin-bottom: 6px;
+    }
+    .step-subtitle {
+      font-size: 0.9rem;
+      color: #6b82a8;
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
+
+    /* ── Option buttons ── */
+    .options { display: flex; flex-direction: column; gap: 12px; }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 18px;
+      border: 2px solid #d0ddf0;
+      border-radius: 12px;
+      background: #f7faff;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .opt-btn:hover {
+      border-color: #2d6bbf;
+      background: #eaf1fb;
+      transform: translateY(-1px);
+    }
+    .opt-btn.selected {
+      border-color: #2d6bbf;
+      background: #ddeeff;
+    }
+    .opt-btn .opt-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .opt-btn .opt-text strong {
+      display: block;
+      font-size: 0.97rem;
+      font-weight: 700;
+      color: #1a3c6e;
+      margin-bottom: 2px;
+    }
+    .opt-btn .opt-text span {
+      font-size: 0.83rem;
+      color: #6b82a8;
+      line-height: 1.45;
+    }
+
+    /* ── Inline input ── */
+    .inline-input-wrap {
+      position: relative;
+      margin-top: 4px;
+    }
+    .inline-input-wrap label {
+      display: block;
+      font-size: 0.87rem;
+      font-weight: 600;
+      color: #1a3c6e;
+      margin-bottom: 6px;
+    }
+    .inline-input-wrap input, .inline-input-wrap select {
+      width: 100%;
+      padding: 11px 16px;
+      border: 2px solid #d0ddf0;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #1a2a4a;
+      background: #f7faff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .inline-input-wrap input:focus, .inline-input-wrap select:focus {
+      border-color: #2d6bbf;
+      background: #fff;
+    }
+    .input-hint {
+      font-size: 0.8rem;
+      color: #8a9fc0;
+      margin-top: 5px;
+    }
+
+    /* ── Navigation ── */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 36px 28px;
+      border-top: 1px solid #e8f0fb;
+      gap: 12px;
+    }
+    @media (max-width: 520px) { .nav-row { padding: 16px 20px 22px; } }
+
+    .btn-back {
+      padding: 10px 24px;
+      border: 2px solid #c9d9ef;
+      border-radius: 10px;
+      background: #fff;
+      color: #5a7aaa;
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-back:hover { border-color: #2d6bbf; color: #1a3c6e; }
+    .btn-back:disabled { opacity: 0.35; cursor: default; }
+
+    .btn-next {
+      padding: 11px 32px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2d6bbf, #4fa3e0);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(45,107,191,0.35);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-next:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-next:disabled { opacity: 0.4; cursor: default; transform: none; }
+
+    /* ── Result ── */
+    .result-header {
+      padding: 32px 36px 0;
+      text-align: center;
+    }
+    .result-emoji { font-size: 3.2rem; }
+    .result-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1a3c6e;
+      margin: 10px 0 6px;
+    }
+    .result-sub {
+      font-size: 0.9rem;
+      color: #6b82a8;
+    }
+    .result-body { padding: 24px 36px 32px; }
+    @media (max-width: 520px) {
+      .result-header { padding: 24px 20px 0; }
+      .result-body   { padding: 20px 20px 28px; }
+    }
+
+    /* Eligible type cards */
+    .type-cards { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+
+    .type-card {
+      border-radius: 14px;
+      padding: 18px 20px;
+      border-left: 5px solid;
+      position: relative;
+    }
+    .type-card.t1 { background: #fff8e6; border-color: #f5a623; }
+    .type-card.t2 { background: #e8f7ef; border-color: #27ae60; }
+    .type-card.t3 { background: #edf4ff; border-color: #2d6bbf; }
+    .type-card.t4 { background: #f5eeff; border-color: #8e44ad; }
+
+    .type-card .type-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .type-card.t1 .type-label { color: #c67d00; }
+    .type-card.t2 .type-label { color: #1e7d44; }
+    .type-card.t3 .type-label { color: #1a4b8a; }
+    .type-card.t4 .type-label { color: #6b2fa0; }
+
+    .type-card .type-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a2a4a;
+      margin-bottom: 6px;
+    }
+    .type-card .type-desc {
+      font-size: 0.85rem;
+      color: #4a5a72;
+      line-height: 1.55;
+    }
+
+    /* Loan amount box */
+    .amount-box {
+      background: #f0f6ff;
+      border: 1.5px solid #c9d9ef;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .amount-box h4 {
+      font-size: 0.87rem;
+      color: #4a6a9a;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .amount-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid #dce8f5;
+      font-size: 0.9rem;
+    }
+    .amount-row:last-child { border-bottom: none; }
+    .amount-row .alabel { color: #5a7aaa; }
+    .amount-row .avalue { font-weight: 700; color: #1a3c6e; }
+    .amount-row .avalue.na { color: #b0b8c8; font-weight: 400; }
+
+    /* Conditions box */
+    .cond-box {
+      background: #fff8e6;
+      border: 1.5px solid #f5d78a;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .cond-box h4 { font-size: 0.87rem; color: #8a6000; font-weight: 600; margin-bottom: 10px; }
+    .cond-list { list-style: none; }
+    .cond-list li {
+      font-size: 0.87rem;
+      color: #5a4000;
+      padding: 5px 0 5px 22px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .cond-list li::before {
+      content: '⚠️';
+      position: absolute;
+      left: 0;
+      font-size: 0.8rem;
+    }
+
+    /* Ineligible */
+    .ineligible-box {
+      background: #fff0f0;
+      border: 1.5px solid #ffb0b0;
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .ineligible-box h4 { color: #c0392b; font-size: 0.95rem; margin-bottom: 8px; }
+    .ineligible-box p  { font-size: 0.88rem; color: #7a2020; line-height: 1.55; }
+
+    /* Next steps */
+    .next-steps { margin-bottom: 4px; }
+    .next-steps h4 {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: #1a3c6e;
+      margin-bottom: 10px;
+    }
+    .step-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid #e8f0fb;
+      font-size: 0.87rem;
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-num {
+      width: 24px; height: 24px;
+      background: #2d6bbf;
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .step-text { color: #3a5070; line-height: 1.5; }
+
+    .btn-restart {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border: 2px solid #2d6bbf;
+      border-radius: 12px;
+      background: #fff;
+      color: #2d6bbf;
+      font-size: 0.95rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-restart:hover { background: #2d6bbf; color: #fff; }
+
+    /* Disclaimer */
+    .disclaimer {
+      max-width: 760px;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="badge">กองทุนเงินให้กู้ยืมเพื่อการศึกษา</div>
+  <h1>ระบบคัดกรองคุณสมบัติ<br>ผู้กู้ยืม กยศ.</h1>
+  <p>ประเมินความพร้อมก่อนยื่นกู้ ใช้เวลาเพียง 2–3 นาที</p>
+</header>
+
+<div class="card" id="app">
+  <!-- Rendered by JS -->
+</div>
+
+<p class="disclaimer">
+  ข้อมูลนี้จัดทำเพื่อการประเมินเบื้องต้นเท่านั้น ผลการคัดกรองไม่ถือเป็นการรับรองสิทธิ์อย่างเป็นทางการ<br>
+  กรุณาตรวจสอบเงื่อนไขล่าสุดกับสถาบันการศึกษาและ กยศ. โดยตรง
+</p>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+const LOAN_TYPES = {
+  t1: {
+    cls: 't1',
+    label: 'ลักษณะที่ 1',
+    name: 'ขาดแคลนทุนทรัพย์',
+    desc: 'นักศึกษาที่รายได้ครอบครัว (บิดา + มารดา / ผู้ปกครอง) รวมกันไม่เกิน 360,000 บาทต่อปี สามารถกู้ได้ทั้งค่าเล่าเรียนและค่าครองชีพ',
+  },
+  t2: {
+    cls: 't2',
+    label: 'ลักษณะที่ 2',
+    name: 'สาขาความต้องการหลักของประเทศ',
+    desc: 'นักศึกษาในสาขาที่เป็นความต้องการหลักหรือมีความจำเป็นต่อการพัฒนาประเทศ เช่น แพทย์ พยาบาล ครู วิศวกร เกษตรกร เป็นต้น สามารถกู้ค่าเล่าเรียนได้โดยไม่จำกัดรายได้',
+  },
+  t3: {
+    cls: 't3',
+    label: 'ลักษณะที่ 3',
+    name: 'สาขาขาดแคลน/สาขาที่กองทุนส่งเสริม',
+    desc: 'นักศึกษาในสาขาที่ขาดแคลนหรือที่กองทุนมุ่งส่งเสริมเป็นพิเศษ สามารถกู้ค่าเล่าเรียนได้โดยไม่จำกัดรายได้',
+  },
+};
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let step = 0;   // current step index
+let answers = {};
+/*
+  answers keys:
+  nationality, age, eduStatus, degree, employment, legal,
+  fieldType, familyIncome
+*/
+
+// ─────────────────────────────────────────────
+//  STEPS DEFINITION
+// ─────────────────────────────────────────────
+// Each step returns a descriptor object used by render()
+function getSteps() {
+  return [
+    {
+      id: 'nationality',
+      icon: '🇹🇭',
+      title: 'สัญชาติ',
+      subtitle: 'กยศ. สนับสนุนเฉพาะผู้ที่มีสัญชาติไทยเท่านั้น',
+      type: 'option',
+      options: [
+        { value: 'yes', icon: '✅', label: 'มีสัญชาติไทย', desc: 'ถือบัตรประชาชนหรือสูติบัตรไทย' },
+        { value: 'no',  icon: '❌', label: 'ไม่ได้มีสัญชาติไทย', desc: 'เป็นนักศึกษาต่างชาติหรือไม่มีสัญชาติไทย' },
+      ],
+    },
+    {
+      id: 'age',
+      icon: '🎂',
+      title: 'อายุขณะยื่นกู้',
+      subtitle: 'โดยทั่วไป ผู้กู้ยืมต้องมีอายุไม่เกิน 30 ปีบริบูรณ์ในขณะที่ยื่นกู้',
+      type: 'option',
+      options: [
+        { value: 'yes', icon: '✅', label: 'อายุไม่เกิน 30 ปี', desc: 'อายุปัจจุบันไม่เกิน 30 ปีบริบูรณ์' },
+        { value: 'no',  icon: '⚠️', label: 'อายุเกิน 30 ปี', desc: 'อาจมีข้อจำกัดตามประเภทการกู้' },
+      ],
+    },
+    {
+      id: 'eduStatus',
+      icon: '🎓',
+      title: 'สถานะการศึกษา',
+      subtitle: 'ต้องเป็นผู้กำลังศึกษาหรือได้รับการตอบรับในระดับปริญญาตรี',
+      type: 'option',
+      options: [
+        { value: 'yes', icon: '✅', label: 'กำลังศึกษาหรือได้รับตอบรับ', desc: 'เรียนอยู่ หรือได้รับหนังสือตอบรับเข้าศึกษา ระดับปริญญาตรี' },
+        { value: 'no',  icon: '❌', label: 'ยังไม่ได้รับตอบรับ / ไม่ได้ศึกษาต่อ', desc: 'ยังไม่ผ่านการคัดเลือกเข้าสถาบัน หรือไม่ได้ศึกษาต่อในปัจจุบัน' },
+      ],
+    },
+    {
+      id: 'degree',
+      icon: '📜',
+      title: 'วุฒิการศึกษาเดิม',
+      subtitle: 'ผู้ที่สำเร็จการศึกษาระดับปริญญาตรีแล้วจะไม่มีสิทธิ์กู้ยืม กยศ. (ยกเว้นบางลักษณะ)',
+      type: 'option',
+      options: [
+        { value: 'no',  icon: '✅', label: 'ยังไม่สำเร็จปริญญาตรี', desc: 'ไม่เคยได้รับวุฒิปริญญาตรีในสาขาใดๆ' },
+        { value: 'yes', icon: '❌', label: 'สำเร็จปริญญาตรีแล้ว', desc: 'เคยได้รับปริญญาตรีในสาขาใดสาขาหนึ่งแล้ว' },
+      ],
+    },
+    {
+      id: 'employment',
+      icon: '💼',
+      title: 'สถานะการทำงาน',
+      subtitle: 'ข้าราชการหรือพนักงานรัฐที่มีเงินเดือนประจำจะไม่มีสิทธิ์กู้ (ยกเว้นโครงการเฉพาะ)',
+      type: 'option',
+      options: [
+        { value: 'no',  icon: '✅', label: 'ไม่ได้เป็นข้าราชการ/พนักงานรัฐ', desc: 'นักศึกษาทั่วไป ทำงานพาร์ทไทม์ หรือว่างงาน' },
+        { value: 'yes', icon: '⚠️', label: 'เป็นข้าราชการ/พนักงานรัฐที่มีเงินเดือนประจำ', desc: 'ทำงานราชการหรือรัฐวิสาหกิจและรับเงินเดือนประจำ' },
+      ],
+    },
+    {
+      id: 'legal',
+      icon: '⚖️',
+      title: 'สถานะทางกฎหมาย',
+      subtitle: 'ผู้กู้ต้องไม่เป็นบุคคลล้มละลายและต้องไม่มีประวัติอาชญากรรมร้ายแรง',
+      type: 'option',
+      options: [
+        { value: 'ok',  icon: '✅', label: 'ไม่มีปัญหาทางกฎหมาย', desc: 'ไม่เป็นบุคคลล้มละลาย ไม่เคยต้องโทษจำคุก (หรือเป็นเพียงความผิดลหุโทษ/ประมาท)' },
+        { value: 'bad', icon: '❌', label: 'มีปัญหาทางกฎหมาย', desc: 'เป็นบุคคลล้มละลาย หรือเคยต้องโทษจำคุกในคดีร้ายแรง' },
+      ],
+    },
+    {
+      id: 'fieldType',
+      icon: '📚',
+      title: 'ประเภทสาขาวิชา',
+      subtitle: 'ระบุสาขาที่ศึกษาเพื่อตรวจสอบว่าเข้าเงื่อนไขลักษณะที่ 2 หรือ 3 หรือไม่',
+      type: 'option',
+      options: [
+        { value: 't2', icon: '🏥', label: 'สาขาความต้องการหลักของประเทศ', desc: 'แพทย์ ทันตแพทย์ เภสัชกร พยาบาล สัตวแพทย์ ครู/ศึกษาศาสตร์ วิศวกรรมศาสตร์ เกษตรศาสตร์ วิทยาศาสตร์สุขภาพ เป็นต้น' },
+        { value: 't3', icon: '🔬', label: 'สาขาที่ขาดแคลน/กองทุนส่งเสริมพิเศษ', desc: 'สาขาเฉพาะที่ กยศ. ประกาศกำหนดเป็นรายปีว่าขาดแคลนหรือต้องการส่งเสริม' },
+        { value: 'other', icon: '📖', label: 'สาขาทั่วไปอื่นๆ', desc: 'สาขาที่ไม่ได้อยู่ในกลุ่มข้างต้น เช่น บริหารธุรกิจ นิติศาสตร์ รัฐศาสตร์ ศิลปศาสตร์ ฯลฯ' },
+      ],
+    },
+    {
+      id: 'familyIncome',
+      icon: '💰',
+      title: 'รายได้รวมของครอบครัว',
+      subtitle: 'รายได้ของบิดา + มารดา (หรือผู้ปกครอง) รวมกันทั้งปี เพื่อพิจารณาสิทธิ์ค่าครองชีพ',
+      type: 'input',
+      inputType: 'number',
+      inputLabel: 'รายได้รวมของครอบครัว (บาท/ปี)',
+      placeholder: 'เช่น 240000',
+      hint: 'รวมรายได้ทุกช่องทางของบิดา มารดา หรือผู้ปกครองต่อปี',
+    },
+  ];
+}
+
+// ─────────────────────────────────────────────
+//  ELIGIBILITY LOGIC
+// ─────────────────────────────────────────────
+function calcResult(ans) {
+  const ineligibleReasons = [];
+
+  if (ans.nationality !== 'yes') ineligibleReasons.push('ต้องมีสัญชาติไทย');
+  if (ans.eduStatus    !== 'yes') ineligibleReasons.push('ต้องมีหนังสือตอบรับหรือกำลังศึกษาระดับปริญญาตรี');
+  if (ans.degree       === 'yes') ineligibleReasons.push('ต้องไม่สำเร็จการศึกษาระดับปริญญาตรีแล้ว');
+  if (ans.employment   === 'yes') ineligibleReasons.push('ข้าราชการ/พนักงานรัฐที่มีเงินเดือนประจำไม่มีสิทธิ์กู้ยืม (กรณีทั่วไป)');
+  if (ans.legal        === 'bad') ineligibleReasons.push('ต้องไม่มีปัญหาทางกฎหมายร้ายแรง (ล้มละลาย/โทษจำคุก)');
+
+  if (ineligibleReasons.length > 0) {
+    return { eligible: false, reasons: ineligibleReasons };
+  }
+
+  const income = parseInt(ans.familyIncome, 10) || 0;
+  const ageOver30 = ans.age === 'no';
+  const eligibleTypes = [];
+  const warnings = [];
+
+  // Type 1 – income ≤ 360,000
+  if (income <= 360000) {
+    eligibleTypes.push('t1');
+  }
+
+  // Type 2
+  if (ans.fieldType === 't2') {
+    eligibleTypes.push('t2');
+  }
+
+  // Type 3
+  if (ans.fieldType === 't3') {
+    eligibleTypes.push('t3');
+  }
+
+  if (ageOver30) {
+    warnings.push('อายุเกิน 30 ปี — โปรดยืนยันกับสถาบันว่าเข้าเงื่อนไขลักษณะการกู้ที่ระบุ');
+  }
+
+  // Tuition only vs full
+  const canLiving = income <= 360000;
+  const canTuition = eligibleTypes.length > 0;
+
+  return {
+    eligible: eligibleTypes.length > 0,
+    eligibleTypes,
+    canLiving,
+    canTuition,
+    income,
+    warnings,
+  };
+}
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+function render() {
+  const app  = document.getElementById('app');
+  const steps = getSteps();
+  const total = steps.length;
+
+  if (step >= total) {
+    renderResult(app);
+    return;
+  }
+
+  const s = steps[step];
+  const pct = Math.round(((step) / total) * 100);
+
+  app.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span>คำถาม ${step + 1} จาก ${total}</span>
+        <span>${pct}% เสร็จสิ้น</span>
+      </div>
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" style="width:${pct}%"></div>
+      </div>
+      <div class="step-dots">${steps.map((_, i) => `<div class="dot ${i < step ? 'done' : i === step ? 'active' : ''}"></div>`).join('')}</div>
+    </div>
+
+    <div class="step-content">
+      <span class="step-icon">${s.icon}</span>
+      <div class="step-title">${s.title}</div>
+      <div class="step-subtitle">${s.subtitle}</div>
+
+      ${s.type === 'option' ? renderOptions(s) : renderInput(s)}
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="goBack()" ${step === 0 ? 'disabled' : ''}>← ย้อนกลับ</button>
+      <button class="btn-next" id="btnNext" onclick="goNext()" ${!answers[s.id] ? 'disabled' : ''}>
+        ${step === total - 1 ? 'ดูผลการคัดกรอง →' : 'ถัดไป →'}
+      </button>
+    </div>
+  `;
+}
+
+function renderOptions(s) {
+  return `<div class="options">${s.options.map(o => `
+    <button class="opt-btn ${answers[s.id] === o.value ? 'selected' : ''}"
+            onclick="selectOption('${s.id}','${o.value}')">
+      <span class="opt-icon">${o.icon}</span>
+      <span class="opt-text">
+        <strong>${o.label}</strong>
+        <span>${o.desc}</span>
+      </span>
+    </button>`).join('')}
+  </div>`;
+}
+
+function renderInput(s) {
+  const val = answers[s.id] || '';
+  return `
+    <div class="inline-input-wrap">
+      <label>${s.inputLabel}</label>
+      <input type="${s.inputType}" id="inlineInput" placeholder="${s.placeholder}"
+             value="${val}" oninput="handleInput('${s.id}', this.value)" />
+      <div class="input-hint">${s.hint}</div>
+    </div>`;
+}
+
+function renderResult(app) {
+  const result = calcResult(answers);
+
+  if (!result.eligible) {
+    app.innerHTML = `
+      <div class="result-header">
+        <div class="result-emoji">😔</div>
+        <div class="result-title">ไม่ผ่านเกณฑ์คุณสมบัติเบื้องต้น</div>
+        <div class="result-sub">พบเงื่อนไขที่ทำให้ยังไม่สามารถยื่นกู้ กยศ. ได้ในขณะนี้</div>
+      </div>
+      <div class="result-body">
+        <div class="ineligible-box">
+          <h4>⛔ เหตุผลที่ไม่ผ่านเกณฑ์</h4>
+          ${result.reasons.map(r => `<p>• ${r}</p>`).join('<br>')}
+        </div>
+        <div class="next-steps">
+          <h4>แนะนำขั้นตอนต่อไป</h4>
+          <div class="step-item"><div class="step-num">1</div><div class="step-text">ตรวจสอบเงื่อนไขอย่างละเอียดกับเจ้าหน้าที่ กยศ. ที่สถาบันการศึกษา</div></div>
+          <div class="step-item"><div class="step-num">2</div><div class="step-text">หากสถานการณ์เปลี่ยนแปลง (เช่น ยังไม่ได้รับตอบรับ) ให้กลับมาทำแบบประเมินใหม่</div></div>
+          <div class="step-item"><div class="step-num">3</div><div class="step-text">สอบถามทุนการศึกษาประเภทอื่นที่สถาบันหรือหน่วยงานภาครัฐ/เอกชนจัดให้</div></div>
+        </div>
+        <button class="btn-restart" onclick="restart()">🔄 เริ่มทำแบบประเมินใหม่</button>
+      </div>`;
+    return;
+  }
+
+  // Build eligible type cards
+  const typeCards = result.eligibleTypes.map(k => {
+    const t = LOAN_TYPES[k];
+    return `<div class="type-card ${t.cls}">
+      <div class="type-label">${t.label}</div>
+      <div class="type-name">${t.name}</div>
+      <div class="type-desc">${t.desc}</div>
+    </div>`;
+  }).join('');
+
+  const livingAmt = result.canLiving
+    ? '<span class="avalue">~3,000 บาท/เดือน</span>'
+    : '<span class="avalue na">ไม่มีสิทธิ์ (รายได้เกินเกณฑ์)</span>';
+
+  const warningsHtml = result.warnings.length ? `
+    <div class="cond-box">
+      <h4>ข้อควรระวัง</h4>
+      <ul class="cond-list">${result.warnings.map(w => `<li>${w}</li>`).join('')}</ul>
+    </div>` : '';
+
+  app.innerHTML = `
+    <div class="result-header">
+      <div class="result-emoji">${result.eligibleTypes.length > 0 ? '🎉' : '📋'}</div>
+      <div class="result-title">ผลการคัดกรองเบื้องต้น</div>
+      <div class="result-sub">คุณน่าจะมีสิทธิ์กู้ยืม กยศ. ในลักษณะดังต่อไปนี้</div>
+    </div>
+    <div class="result-body">
+      <div class="type-cards">${typeCards}</div>
+
+      <div class="amount-box">
+        <h4>💵 วงเงินที่อาจได้รับ</h4>
+        <div class="amount-row">
+          <span class="alabel">ค่าเล่าเรียน/ค่าธรรมเนียม</span>
+          <span class="avalue">ตามจริง (ไม่เกินเพดานที่ กยศ. กำหนด)</span>
+        </div>
+        <div class="amount-row">
+          <span class="alabel">ค่าครองชีพ</span>
+          ${livingAmt}
+        </div>
+      </div>
+
+      ${warningsHtml}
+
+      <div class="cond-box">
+        <h4>เงื่อนไขรักษาสิทธิ์ (ตลอดหลักสูตร)</h4>
+        <ul class="cond-list">
+          <li>ต้องรักษา GPAX ≥ 2.00 ทุกภาคการศึกษา</li>
+          <li>ต้องทำกิจกรรมจิตอาสา ≥ 36 ชั่วโมงต่อปีการศึกษา และบันทึกในระบบ DSL</li>
+          <li>ยื่นเอกสารต่ออายุสัญญากู้ยืมภายในระยะเวลาที่กำหนดทุกปี</li>
+        </ul>
+      </div>
+
+      <div class="next-steps">
+        <h4>ขั้นตอนถัดไป</h4>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">ติดต่อฝ่ายทุนการศึกษาหรืองาน กยศ. ของสถาบันการศึกษาเพื่อรับใบสมัครและเอกสารที่จำเป็น</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">เตรียมเอกสาร เช่น ใบรับรองรายได้ครอบครัว สำเนาทะเบียนบ้าน บัตรประชาชน และใบแสดงผลการเรียน</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">กรอกใบสมัครในระบบ e-Studentloan (studentloan.or.th) ภายในช่วงเวลาที่สถาบันกำหนด</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">รอการพิจารณาและอนุมัติจากสถาบันการศึกษา จากนั้นลงนามในสัญญากู้ยืม</div></div>
+      </div>
+
+      <button class="btn-restart" onclick="restart()">🔄 เริ่มทำแบบประเมินใหม่</button>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+//  INTERACTIONS
+// ─────────────────────────────────────────────
+function selectOption(id, value) {
+  answers[id] = value;
+  render();
+}
+
+function handleInput(id, value) {
+  answers[id] = value;
+  document.getElementById('btnNext').disabled = !value || value.trim() === '';
+}
+
+function goNext() {
+  const steps = getSteps();
+  const s = steps[step];
+  if (!answers[s.id]) return;
+  step++;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack() {
+  if (step > 0) { step--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+
+function restart() {
+  step = 0;
+  answers = {};
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
